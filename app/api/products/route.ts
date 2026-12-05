@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { products, categories, subcategories, productVariants, productAddons, productTags, tags, suppliers, productInventory, stockMovements } from '@/lib/schema';
 import { v4 as uuidv4 } from 'uuid';
-import { eq, and, sql, desc } from 'drizzle-orm';
+import { eq, and, or, like, sql, desc } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { withTenant, ErrorResponses } from '@/lib/api-helpers';
 
@@ -12,6 +12,19 @@ export const GET = withTenant(async (request: NextRequest, context) => {
     const { searchParams } = new URL(request.url);
     const page = searchParams.get('page');
     const limit = searchParams.get('limit');
+    const search = (searchParams.get('search') || '').trim();
+
+    // Always scope to the tenant; optionally narrow by product name or SKU
+    const tenantFilter = eq(products.tenantId, context.tenantId);
+    let whereClause = tenantFilter;
+    if (search) {
+      // Escape LIKE wildcards so they are matched literally
+      const pattern = `%${search.replace(/[\\%_]/g, '\\$&')}%`;
+      whereClause = and(
+        tenantFilter,
+        or(like(products.name, pattern), like(products.sku, pattern))
+      )!;
+    }
     
     // Check if this is a paginated request (has page or limit params)
     const isPaginatedRequest = page !== null || limit !== null;
@@ -26,7 +39,7 @@ export const GET = withTenant(async (request: NextRequest, context) => {
       const totalCountResult = await db
         .select({ count: sql`COUNT(*)` })
         .from(products)
-        .where(eq(products.tenantId, context.tenantId));
+        .where(whereClause);
       const totalCount = Number(totalCountResult[0]?.count || 0);
       
       const allProducts = await db
@@ -59,7 +72,7 @@ export const GET = withTenant(async (request: NextRequest, context) => {
           eq(products.supplierId, suppliers.id),
           eq(suppliers.tenantId, context.tenantId)
         ))
-        .where(eq(products.tenantId, context.tenantId))
+        .where(whereClause)
         .orderBy(desc(products.createdAt))
         .limit(limitNum)
         .offset(offset);
@@ -107,7 +120,7 @@ export const GET = withTenant(async (request: NextRequest, context) => {
           eq(products.supplierId, suppliers.id),
           eq(suppliers.tenantId, context.tenantId)
         ))
-        .where(eq(products.tenantId, context.tenantId))
+        .where(whereClause)
         .orderBy(desc(products.createdAt));
         
       // Return original format for backward compatibility
