@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { normalizeProductImages } from '../../utils/jsonUtils';
 import DualPrice from '../components/DualPrice';
@@ -82,7 +82,11 @@ export default function ProductsList() {
     hasPrevPage: false
   });
 
+  // Tracks the latest request so a slow, older response can't overwrite newer results
+  const latestRequestRef = useRef(0);
+
   const fetchProducts = async (page = 1, limit = pageSize, search = searchTerm) => {
+    const requestId = ++latestRequestRef.current;
     setLoading(true);
     try {
       // Build query parameters
@@ -102,6 +106,7 @@ export default function ProductsList() {
       const apiUrl = `/api/products?${params.toString()}`;
       const res = await fetch(apiUrl);
       const response = await res.json();
+      if (requestId !== latestRequestRef.current) return;
       
       if (response.data && response.pagination) {
         // Handle paginated response
@@ -122,27 +127,27 @@ export default function ProductsList() {
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false);
+      if (requestId === latestRequestRef.current) setLoading(false);
     }
   };
 
+  // Debounce the search box so we don't hit the API on every keystroke
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   useEffect(() => {
-    fetchProducts(currentPage, pageSize);
-  }, [currentPage]);
-  
-  // Effect for page size changes
-  useEffect(() => {
-    setCurrentPage(1); // Reset to first page when changing page size
-    fetchProducts(1, pageSize);
-  }, [pageSize]);
-
-  // Effect for search changes
-  useEffect(() => {
-    setCurrentPage(1); // Reset to first page when searching
-    fetchProducts(1, pageSize, searchTerm);
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm);
+      setCurrentPage(1); // Reset to first page when searching
+    }, 300);
+    return () => clearTimeout(timer);
   }, [searchTerm]);
 
+  // Single fetch effect for page, page size and search changes
+  useEffect(() => {
+    fetchProducts(currentPage, pageSize, debouncedSearch);
+  }, [currentPage, pageSize, debouncedSearch]);
+
   const handlePageSizeChange = (newSize: number) => {
+    setCurrentPage(1); // Reset to first page when changing page size
     setPageSize(newSize);
   };
 
