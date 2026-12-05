@@ -1261,7 +1261,7 @@ export default function BulkUserUpload() {
                     <li><strong>Tax fields:</strong> Tax Amount, Tax Percentage, Price Including Tax (optional)</li>
                     <li><strong>Note:</strong> Unit Price and Quantity are now optional. Product Name can include description.</li>
                     <li><strong>Product Matching:</strong> When Product Name, Unit Price, Tax, HS Code or UOM are left blank, they are filled from the existing product with that SKU</li>
-                    <li><strong>Optional order fields:</strong> Reference Invoice (saved as the order's Invoice Ref No), Scenario (FBR scenario ID such as SN001; saved on the order and pre-selected on the edit page) and Buyer NTN Or CNIC (saved on the order and on new customers)</li>
+                    <li><strong>Optional order fields:</strong> Reference Invoice (saved as the order's Invoice Ref No and sent to FBR as the invoice reference; the column may also be headed Reference Number, Reference No or Invoice Ref No), Scenario (FBR scenario ID such as SN001; saved on the order and pre-selected on the edit page) and Buyer NTN Or CNIC (saved on the order and on new customers)</li>
                     <li><strong>Item Serial Number:</strong> also stored as the item's SRO Item Serial No. when the Serial Number column is blank</li>
                     <li><strong>Order Grouping:</strong> Rows with same Order Number = same order with multiple items</li>
                     <li><strong>Template Structure:</strong> Order Number first for easy sorting and visual grouping</li>
