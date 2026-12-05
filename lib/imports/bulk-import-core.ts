@@ -357,7 +357,8 @@ export function parseOrderCSV(csvText: string): OrderImportRow[] {
   }
 
   // Parse header
-  const header = lines[0].split(',').map(h => h.replace(/['"]/g, '').trim());
+  // Strip a UTF-8 BOM (added by Excel's "CSV UTF-8" export) so the first header still matches
+  const header = lines[0].replace(/^\uFEFF/, '').split(',').map(h => h.replace(/['"]/g, '').trim());
   console.log('📋 Order CSV Headers found:', header);
 
   // Expected columns (case-insensitive)
@@ -366,7 +367,7 @@ export function parseOrderCSV(csvText: string): OrderImportRow[] {
     'customerName': ['customer name', 'name', 'customer_name'],
     'customerEmail': ['customer email', 'email', 'customer_email'],
     'orderNumber': ['order number', 'order_number', 'order id', 'order_id'],
-    'referenceInvoice': ['reference invoice', 'reference_invoice', 'invoice ref', 'invoice ref no', 'invoice_ref_no', 'ref invoice', 'invoice reference'],
+    'referenceInvoice': ['reference invoice', 'reference_invoice', 'invoice ref', 'invoice ref no', 'invoice_ref_no', 'ref invoice', 'invoice reference', 'invoice ref number', 'reference number', 'reference no', 'reference', 'ref number', 'ref no'],
     'scenarioId': ['scenario', 'scenario id', 'scenario_id', 'fbr scenario', 'fbr scenario id'],
     'buyerNTNCNIC': ['buyer ntn or cnic', 'buyer ntn/cnic', 'buyer_ntn_cnic', 'ntn or cnic', 'ntn/cnic', 'ntn', 'cnic'],
     'productSku': ['product sku', 'sku', 'product_sku'],
@@ -1177,7 +1178,8 @@ export async function processOrderChunk(
       };
       // (customerOrders[0] is used directly: a block-scoped `firstOrder` is declared further down in this try block)
       const csvBuyerNTNCNIC = customerOrders[0].buyerNTNCNIC?.trim() || null;
-      const csvReferenceInvoice = customerOrders[0].referenceInvoice?.trim() || null;
+      // First non-empty reference among the order's rows (it may be filled on any row of the order)
+      const csvReferenceInvoice = customerOrders.map(row => row.referenceInvoice?.trim()).find(Boolean) || null;
       const csvScenarioId = normalizeScenarioId(customerOrders[0].scenarioId);
 
       // First try to find by phone if phone is provided

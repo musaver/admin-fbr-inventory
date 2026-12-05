@@ -198,6 +198,7 @@ export default function OrdersList() {
         order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (order.customOrderNumberImport && order.customOrderNumberImport.toLowerCase().includes(searchTerm.toLowerCase())) ||
         (order.invoiceNumber && order.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (order.invoiceRefNo && order.invoiceRefNo.toLowerCase().includes(searchTerm.toLowerCase())) ||
         order.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (order.user?.name ? order.user.name.toLowerCase().includes(searchTerm.toLowerCase()) : false) ||
         (order.user?.buyerBusinessName ? order.user.buyerBusinessName.toLowerCase().includes(searchTerm.toLowerCase()) : false)
@@ -655,6 +656,9 @@ export default function OrdersList() {
           <div className="font-medium text-sm">#{order.orderNumber}</div>
           {order.customOrderNumberImport && (
             <div className="text-xs text-muted-foreground">Custom: {order.customOrderNumberImport}</div>
+          )}
+          {order.invoiceRefNo && (
+            <div className="text-xs text-muted-foreground">Ref: {order.invoiceRefNo}</div>
           )}
           {order.invoiceNumber && (
             <div className="text-xs text-muted-foreground font-mono">Invoice: {order.invoiceNumber}</div>

@@ -163,6 +163,10 @@ export const PUT = withTenant(async (req: NextRequest, context: any) => {
 
     const order = currentOrder[0];
 
+    // Reference number for this invoice: the submitted value, else the one already stored on the
+    // order (e.g. from a CSV import), so FBR never receives a blank when the order has one.
+    const effectiveInvoiceRefNo = (invoiceRefNo ?? order.invoiceRefNo ?? '').toString().trim();
+
     // FBR Digital Invoicing Validation (BEFORE order update)
     let fbrResponse = null;
     let fbrInvoiceNumber = null;
@@ -213,7 +217,7 @@ export const PUT = withTenant(async (req: NextRequest, context: any) => {
           scenarioId,
           invoiceType: invoiceType || 'Sale Invoice',
           invoiceDate: invoiceDate ? formatDateForFbr(invoiceDate) : undefined,
-          invoiceRefNo,
+          invoiceRefNo: effectiveInvoiceRefNo,
           subtotal: parseFloat((subtotal || order.subtotal).toString()),
           totalAmount: parseFloat((totalAmount || order.totalAmount).toString()),
           taxAmount: parseFloat((taxAmount || order.taxAmount || 0).toString()),
@@ -490,7 +494,7 @@ export const PUT = withTenant(async (req: NextRequest, context: any) => {
     if (pointsToRedeem !== undefined) updateData.pointsToRedeem = pointsToRedeem;
     if (pointsDiscountAmount !== undefined) updateData.pointsDiscountAmount = pointsDiscountAmount;
     if (invoiceType !== undefined) updateData.invoiceType = invoiceType;
-    if (invoiceRefNo !== undefined) updateData.invoiceRefNo = invoiceRefNo;
+    if (invoiceRefNo !== undefined) updateData.invoiceRefNo = effectiveInvoiceRefNo || null;
     if (scenarioId !== undefined) updateData.scenarioId = scenarioId;
     if (invoiceNumber !== undefined || fbrInvoiceNumber) updateData.invoiceNumber = fbrInvoiceNumber || invoiceNumber;
     if (invoiceDate !== undefined) updateData.invoiceDate = invoiceDate ? (typeof invoiceDate === 'string' && invoiceDate.includes('T') ? new Date(invoiceDate) : new Date(invoiceDate + 'T00:00:00.000Z')) : null;

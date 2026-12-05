@@ -568,14 +568,9 @@ export async function mapOrderToFbrInvoice(
     `${order.shippingAddress1 || order.billingAddress1 || ''} ${order.shippingCity || order.billingCity || ''}`.trim() ||
     "Customer Address";
     
-  // Add empty invoiceRefNo as per working format
-  fbrInvoice.invoiceRefNo = order.invoiceRefNo || "";
-  
-  // Add invoice reference number if this is a Debit Note
-  if (order.invoiceType === "Debit Note" && order.invoiceRefNo) {
-    fbrInvoice.invoiceRefNo = order.invoiceRefNo;
-  }
-  
+  // Invoice reference number is sent on every invoice (empty string when the order has none)
+  fbrInvoice.invoiceRefNo = (order.invoiceRefNo || "").toString().trim();
+
   return fbrInvoice;
 }
 

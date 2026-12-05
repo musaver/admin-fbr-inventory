@@ -3917,6 +3917,23 @@ export default function EditOrder() {
                       onChange={(e) => setOrderData({ ...orderData, invoiceRefNo: e.target.value })}
                       placeholder="Reference number"
                     />
+                    {order?.invoiceNumber && (() => {
+                      // Reference number in the payload that was actually submitted to FBR
+                      // (saved with the FBR response on the order)
+                      try {
+                        const saved = typeof order.validationResponse === 'string'
+                          ? JSON.parse(order.validationResponse)
+                          : order.validationResponse;
+                        if (!saved?.fbrInvoice) return null;
+                        return (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Reference sent to FBR: <span className="font-mono">{saved.fbrInvoice.invoiceRefNo || 'none'}</span>
+                          </p>
+                        );
+                      } catch {
+                        return null;
+                      }
+                    })()}
                   </div>
                   <div>
                     <Label htmlFor="scenario-id">Scenario ID</Label>

@@ -331,7 +331,7 @@ export const POST = withTenant(async (req: NextRequest, context) => {
           scenarioId,
           invoiceType: invoiceType || 'Sale Invoice',
           invoiceDate: invoiceDate ? formatDateForFbr(invoiceDate) : undefined,
-          invoiceRefNo,
+          invoiceRefNo: (invoiceRefNo || '').toString().trim(),
           subtotal: parseFloat(subtotal.toString()),
           totalAmount: parseFloat(totalAmount.toString()),
           taxAmount: parseFloat((taxAmount || 0).toString()),
@@ -537,7 +537,7 @@ export const POST = withTenant(async (req: NextRequest, context) => {
       
       // Invoice and validation fields
       invoiceType: invoiceType || null,
-      invoiceRefNo: invoiceRefNo || null,
+      invoiceRefNo: (invoiceRefNo || '').toString().trim() || null,
       scenarioId: scenarioId || null,
       invoiceNumber: fbrInvoiceNumber || invoiceNumber || null,
       invoiceDate: invoiceDate ? (typeof invoiceDate === 'string' && invoiceDate.includes('T') ? new Date(invoiceDate) : new Date(invoiceDate + 'T00:00:00.000Z')) : null,
